@@ -257,6 +257,7 @@ export const computeUpdateDtoParams = ({
   const importPrismaClient = makeImportsFromPrismaClient(
     fields,
     templateHelpers.config.prismaClientImportPath,
+    'update',
   );
 
   return {

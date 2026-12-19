@@ -117,10 +117,12 @@ model Post {
   - `@DtoCastType(MyType, some-package)` will cast the field as `MyType` and add `import {MyType} from "some-package"`
   - `@DtoCastType(MyType, ../types, default)` will cast and add `import MyType from "../types"`
   - `@DtoCastType(MyTypeInterface, ../types, MyType)` will cast as `MyTypeInterface` and add `import {MyType as MyTypeInterface} from "../types"`
+  - The cast type is a type annotation. Where a constructor is needed instead, i.e. in the `type` option of `@ApiProperty` and in the callback of `@Type`, built-in TypeScript types are mapped to their wrapper constructor (`@DtoCastType(string)` emits `type: String`) and type arguments are dropped (`@DtoCastType(MyType<OtherType>)` emits `type: MyType`).
 - `@CustomValidator` - add custom validator, with an `import`. For example:
   - `@CustomValidator(MyValidator)` will generate a `@MyValidator()` on the field.
   - `@CustomValidator(MyValidator, ../package/name)` will generate a `@MyValidator()` on the field, and `import MyValidator from "../package/name"`.
   - `@CustomValidator(MyValidator, 'param1', 2, ../package/name)` will generate a `@MyValidator('param1', 2)` on the field, and `import MyValidator from "../package/name"`.
+  - The decorator is generated together with the other validation decorators, i.e. only in DTOs generated with `classValidation` and not on API response fields. The `import` is only added where the decorator is generated.
 
 ### Schema Object annotations
 

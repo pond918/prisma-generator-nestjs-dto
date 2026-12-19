@@ -13,6 +13,7 @@ import { CUSTOM_VALIDATOR, DTO_CAST_TYPE } from './annotations';
 import { parseApiProperty } from './api-decorator';
 import { parseClassValidators } from './class-validator';
 import type { TemplateHelpers } from './template-helpers';
+import { isApiResp } from './types';
 import type {
   IApiProperty,
   IClassValidator,
@@ -45,6 +46,7 @@ export function concatUniqueIntoArray<T = any>(
 export const makeImportsFromPrismaClient = (
   fields: ParsedField[],
   prismaClientImportPath: string,
+  dtoType?: 'create' | 'update' | 'plain',
 ): ImportStatementParams[] => {
   const enumsToImport = uniq(
     fields.filter(({ kind }) => kind === 'enum').map(({ type }) => type),
@@ -71,13 +73,16 @@ export const makeImportsFromPrismaClient = (
 
   // Walk the fields for any that have a DTOCastType/CustomValidator
   // annotation that requires a custom import to be appended.
-  const customImports = fields.flatMap(({ documentation }) => {
+  const customImports = fields.flatMap((field) => {
+    const { documentation } = field;
     const ret = [];
-    const customValidator = isAnnotatedWith(
-      { documentation },
-      CUSTOM_VALIDATOR,
-      { returnAnnotationParameters: true },
-    );
+    // a `@CustomValidator` only becomes a decorator along with the field's class validators
+    const customValidator =
+      field.classValidators?.length && !isApiResp(field, dtoType)
+        ? isAnnotatedWith({ documentation }, CUSTOM_VALIDATOR, {
+            returnAnnotationParameters: true,
+          })
+        : false;
     if (customValidator && customValidator.includes(',')) {
       const cvs = customValidator.split(',').map((s) => s.trim());
       if (cvs.length > 1) {
@@ -95,7 +100,7 @@ export const makeImportsFromPrismaClient = (
       return ret;
     }
 
-    let [importAs, importFrom, importWas] = castType
+    const [castAs, importFrom, castWas] = castType
       .split(',')
       .map((s) => s.trim());
 
@@ -106,8 +111,8 @@ export const makeImportsFromPrismaClient = (
     }
 
     // generic types
-    importAs.includes('<') && (importAs = importAs.split('<')[0]);
-    importWas?.includes('<') && (importWas = importWas.split('<')[0]);
+    const importAs = castAs.split('<')[0];
+    const importWas = castWas?.split('<')[0];
     if (!importWas || importWas === importAs) {
       ret.push({
         from: importFrom,
@@ -556,7 +561,7 @@ export const generateUniqueInput = ({
   apiExtraModels.push(preAndPostfixedInputClassName);
 
   const importPrismaClient = makeImportsFromPrismaClient(
-    fields,
+    parsedFields,
     t.config.prismaClientImportPath,
   );
 

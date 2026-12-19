@@ -147,6 +147,32 @@ export function parseApiProperty(
 }
 
 /**
+ * `@DtoCastType` names a type, whereas the `type` option of `@ApiProperty` and the
+ * callback of `@Type` need a constructor. Built-in TypeScript type keywords are thus
+ * mapped to their wrapper constructor, type arguments are dropped and keywords without
+ * a constructor yield no type at all.
+ */
+const TypeKeywordToConstructor = new Map<string, string | undefined>([
+  ['string', 'String'],
+  ['number', 'Number'],
+  ['boolean', 'Boolean'],
+  ['object', 'Object'],
+  ['bigint', 'BigInt'],
+  ['symbol', 'Symbol'],
+  ['any', undefined],
+  ['unknown', undefined],
+  ['never', undefined],
+  ['void', undefined],
+]);
+
+export function castTypeToConstructor(castType: string): string | undefined {
+  const type = castType.replace(/<.*>$/, '').trim();
+  return TypeKeywordToConstructor.has(type)
+    ? TypeKeywordToConstructor.get(type)
+    : type;
+}
+
+/**
  * Compose `@ApiProperty()` decorator.
  */
 export function decorateApiProperty(
@@ -154,8 +180,10 @@ export function decorateApiProperty(
   castType: string | undefined,
   dtoType: 'create' | 'update' | 'plain' | undefined = undefined,
 ): string {
-  const castType0 = castType;
-  castType = castType ? `type: ${castType},\n` : '';
+  const castConstructor = castType
+    ? castTypeToConstructor(castType)
+    : undefined;
+  castType = castConstructor ? `type: ${castConstructor},\n` : '';
 
   if (isApiResp(field, dtoType)) {
     let decorator = '';
@@ -189,7 +217,7 @@ export function decorateApiProperty(
     if (castType) {
       field.apiProperties = field.apiProperties.filter((p) => p.name != 'type');
       const td = field.apiProperties.find((p) => p.name === 'type_decorator');
-      castType0 && td && (td.value = castType0);
+      castConstructor && td && (td.value = castConstructor);
     }
     decorator += '@ApiProperty({\n';
     field.apiProperties.forEach((prop) => {

@@ -268,6 +268,7 @@ export const computeCreateDtoParams = ({
   const importPrismaClient = makeImportsFromPrismaClient(
     fields,
     templateHelpers.config.prismaClientImportPath,
+    'create',
   );
 
   return {
