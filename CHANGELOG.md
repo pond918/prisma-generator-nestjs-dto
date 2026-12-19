@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [1.18.4] - 2026-12-19
+
+- fix `@ApiProperty` and `@Type` decorators of `@DtoCastType` with built-in TypeScript types, e.g. `@DtoCastType(string)` now emits `type: String` instead of an invalid `type: string`
+- drop the type arguments of `@DtoCastType` in `@ApiProperty`, e.g. `@DtoCastType(MyType<OtherType>)` emits `type: MyType`
+- stop importing `@CustomValidator` validators where no validation decorators are generated, e.g. in entities and plain DTOs
+
 ## [1.18.3] - 2025-12-07
 
 - partly support for `ValidateNested` on cast types, e.g.
