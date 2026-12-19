@@ -70,6 +70,7 @@
     "@prisma/client": "^4.9.0",
     "@types/jest": "^29.2.3",
     "@types/node": "^18.11.9",
+    "@types/prettier": "^2.7.2",
     "@typescript-eslint/eslint-plugin": "^5.44.0",
     "@typescript-eslint/parser": "^5.44.0",
     "eslint": "^8.28.0",

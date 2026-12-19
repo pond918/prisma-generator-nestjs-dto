@@ -45,6 +45,9 @@ importers:
       '@types/node':
         specifier: ^18.11.9
         version: 18.16.2
+      '@types/prettier':
+        specifier: ^2.7.2
+        version: 2.7.2
       '@typescript-eslint/eslint-plugin':
         specifier: ^5.44.0
         version: 5.59.1(@typescript-eslint/parser@5.59.1(eslint@8.39.0)(typescript@4.9.5))(eslint@8.39.0)(typescript@4.9.5)
@@ -90,7 +93,7 @@ packages:
     engines: {node: '>=6.9.0'}
 
   '@babel/compat-data@7.21.5':
-    resolution: {integrity: sha512-/DYyDpeCfaVinT40FPGdkkb+lYSKvsVuMjDAG7jPOWWiM1ibOaB9CXJAlc4d1QpP/U2q2P9jbrSlClKSErd55g==, tarball: https://registry.npmmirror.com/@babel/compat-data/-/compat-data-7.21.4.tgz}
+    resolution: {integrity: sha512-M+XAiQ7GzQ3FDPf0KOLkugzptnIypt0X0ma0wmlTKPR3IchgNFdx2JXxZdvd18JY5s7QkaFD/qyX0dsMpog/Ug==}
     engines: {node: '>=6.9.0'}
     deprecated: '[WARNING] Use 7.21.4 instead of 7.21.5, reason: https://github.com/babel/babel/issues/15597'
 
