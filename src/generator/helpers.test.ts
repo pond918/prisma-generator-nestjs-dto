@@ -51,6 +51,100 @@ describe('makeImportsFromPrismaClient', () => {
       ),
     ).toStrictEqual([{ from: '../bound-token', destruct: ['BoundToken'] }]);
   });
+
+  it('keeps the import of an arrow function validator', () => {
+    expect(
+      makeImportsFromPrismaClient(
+        [
+          field({
+            ...withValidators,
+            type: 'String',
+            documentation:
+              '/// @CustomValidator(Type, () => BoundToken, class-transformer)',
+          }),
+        ],
+        '@prisma/client',
+      ),
+    ).toStrictEqual([{ from: 'class-transformer', destruct: ['Type'] }]);
+  });
+
+  it('decides the two kinds of import independently', () => {
+    const cast = '/// @DtoCastType(BoundToken, ../bound-token)';
+    const validator =
+      '/// @CustomValidator(Type, () => BoundToken, class-transformer)';
+    expect(
+      makeImportsFromPrismaClient(
+        [field({ type: 'String', documentation: validator })],
+        '@prisma/client',
+      ),
+    ).toStrictEqual([]);
+    expect(
+      makeImportsFromPrismaClient(
+        [field({ documentation: cast })],
+        '@prisma/client',
+      ),
+    ).toStrictEqual([{ from: '../bound-token', destruct: ['BoundToken'] }]);
+    expect(
+      makeImportsFromPrismaClient(
+        [field({ ...withValidators, documentation: `${cast}\n${validator}` })],
+        '@prisma/client',
+      ),
+    ).toStrictEqual([
+      { from: 'class-transformer', destruct: ['Type'] },
+      { from: '../bound-token', destruct: ['BoundToken'] },
+    ]);
+  });
+
+  describe('for a @DtoCastType annotation', () => {
+    const castImports = (documentation: string) =>
+      makeImportsFromPrismaClient([field({ documentation })], '@prisma/client');
+
+    it('imports nothing without a module', () => {
+      expect(castImports('/// @DtoCastType(MyType)')).toStrictEqual([]);
+    });
+
+    it('imports a named export', () => {
+      expect(
+        castImports('/// @DtoCastType(MyType, some-package)'),
+      ).toStrictEqual([{ from: 'some-package', destruct: ['MyType'] }]);
+    });
+
+    it('imports the default export', () => {
+      expect(
+        castImports('/// @DtoCastType(MyType, ../types, default)'),
+      ).toStrictEqual([{ from: '../types', default: 'MyType' }]);
+    });
+
+    it('imports a named export under an alias', () => {
+      expect(
+        castImports('/// @DtoCastType(MyTypeInterface, ../types, MyType)'),
+      ).toStrictEqual([
+        { from: '../types', destruct: [{ MyType: 'MyTypeInterface' }] },
+      ]);
+    });
+
+    it('drops the type arguments of generic types', () => {
+      expect(
+        castImports(
+          '/// @DtoCastType(MyGenericType<any>, other-package, GenericType)',
+        ),
+      ).toStrictEqual([
+        { from: 'other-package', destruct: [{ GenericType: 'MyGenericType' }] },
+      ]);
+    });
+
+    it('imports a generic type under the same name as a plain named export', () => {
+      expect(
+        castImports('/// @DtoCastType(Box<string>, ../box, Box<string>)'),
+      ).toStrictEqual([{ from: '../box', destruct: ['Box'] }]);
+    });
+
+    it('throws when an import is requested without a module', () => {
+      expect(() => castImports('/// @DtoCastType(MyType,)')).toThrow(
+        "Invalid DTOCastType annotation. Requesting import but did not provide 'from' value.",
+      );
+    });
+  });
 });
 
 describe('map DMMF.Field to ParsedField', () => {
